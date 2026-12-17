@@ -1,5 +1,8 @@
 # GitTutorAI
 
+[Abrir el tutor](https://gittutorai.onrender.com) · [Ver la demostración de producción](https://github.com/EmmaAGV/GitTutorAI/blob/main/docs/demo.mp4)
+
+
 [Desplegar en Render](https://render.com/deploy?repo=https://github.com/EmmaAGV/GitTutorAI)
 
 ## Versión web en la nube
