@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitTutorAI · Aprende Git paso a paso</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span aria-hidden="true">↳</span> GitTutorAI</div>
+    <div class="account" hidden><span id="account-name"></span><button id="sign-out" type="button">Cerrar sesión</button></div>
+  </header>
+  <p id="error" class="error" role="alert" hidden></p>
+  <main id="access" class="access">
+    <section class="welcome">
+      <p class="subject">Git y GitHub</p>
+      <h1>Aprende Git<br>paso a paso.</h1>
+      <p>Entiende tus primeros commits, crea ramas y resuelve dudas con ejemplos y fuentes.</p>
+    </section>
+    <section class="signin">
+      <h2 id="auth-title">Inicia sesión</h2>
+      <form id="auth-form">
+        <label>Usuario <input id="username" autocomplete="username" required maxlength="32"></label>
+        <label>Contraseña <input id="password" type="password" autocomplete="current-password" required maxlength="128"></label>
+        <p id="register-hint" hidden>Usuario de 3 a 32 caracteres. Contraseña de al menos 12 caracteres.</p>
+        <button id="auth-submit" class="primary">Iniciar sesión</button>
+        <button id="switch-mode" type="button">Crear cuenta</button>
+      </form>
+    </section>
+  </main>
+  <main id="workspace" class="workspace" hidden>
+    <aside class="sidebar">
+      <button id="new-thread" type="button" class="primary">+ Nueva conversación</button>
+      <h2>Historial</h2>
+      <div id="thread-list"></div>
+    </aside>
+    <section class="chat" aria-label="Conversación">
+      <div id="messages" aria-live="polite"></div>
+      <p id="pending" role="status" hidden>El tutor está preparando su respuesta…</p>
+      <form id="message-form">
+        <label for="question">Tu pregunta</label>
+        <textarea id="question" placeholder="¿Qué quieres aprender de Git?" maxlength="2000" rows="2" required></textarea>
+        <div class="composer-footer"><small>Enter para enviar · Shift + Enter para otra línea</small><button class="primary">Enviar</button></div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

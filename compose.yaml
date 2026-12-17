@@ -1,0 +1,45 @@
+services:
+  modelos:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - modelos:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  descarga:
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_HOST: http://modelos:11434
+    depends_on:
+      modelos:
+        condition: service_healthy
+    entrypoint: ["/bin/sh","-c","ollama pull qwen2.5:3b && ollama pull qwen3-embedding:0.6b"]
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      descarga:
+        condition: service_completed_successfully
+    environment:
+      OLLAMA_BASE_URL: http://modelos:11434
+      GITTUTOR_SECURE_COOKIE: "1"
+      GITTUTOR_SECRET_KEY: ${GITTUTOR_SECRET_KEY:?Define una clave privada}
+    volumes:
+      - datos:/app/data
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Define el dominio}
+    ports: ["80:80","443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificados:/data
+    depends_on: [web]
+volumes:
+  datos:
+  modelos:
+  certificados:

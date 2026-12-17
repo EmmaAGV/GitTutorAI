@@ -1,0 +1,59 @@
+:root { font: 16px/1.5 "Segoe UI", sans-serif; color: #22352d; background: #f7f8f3; }
+.empty button { margin: 1rem .5rem 0 0; font-weight:600; }
+.empty button:hover { background:#deebd9; }
+code { background:#edf2e8; padding:.12rem .3rem; border-radius:.3rem; }
+code.block { display:block; background:#193b2d; color:#dcecc8; padding:.8rem; margin:.4rem 0; }
+.answer, .question { min-width:0; scroll-margin-top:1rem; }
+.top { flex-wrap:wrap; }
+.account { flex-wrap:wrap; overflow-wrap:anywhere; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body, h1, h2, p { margin: 0; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; border: 1px solid #c8d5c9; background: #fff; color: #244333; border-radius: .6rem; padding: .55rem .8rem; }
+button:disabled { cursor: wait; opacity: .55; }
+button:hover:enabled { border-color: #38805b; }
+:focus-visible { outline: 2px solid #387a52; outline-offset: 3px; }
+.primary { background: #24563e; border-color: #24563e; color: #fff; font-weight: 650; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 1rem clamp(1rem,4vw,3rem); border-bottom: 1px solid #dce4d8; }
+.brand { display: flex; align-items: center; gap: .6rem; font-weight: 750; }
+.brand span { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .55rem; color: #204633; background: #dcecc8; }
+.account { display: flex; align-items: center; gap: .7rem; }
+.access { display: grid; grid-template-columns: 1fr .78fr; max-width: 960px; margin: clamp(1rem,8vh,5rem) auto; padding: 1rem; }
+.welcome, .signin { padding: clamp(1.4rem,5vw,3rem); }
+.welcome { background: #193b2d; color: #f5faef; border-radius: 1.4rem 0 0 1.4rem; }
+.welcome h1 { font: 400 clamp(2.5rem,6vw,4.6rem)/.98 Georgia, serif; margin: .8rem 0 1rem; }
+.subject { color: #d6eab8; font-weight: 700; }
+.signin { background: #fff; border: 1px solid #dce4d8; border-radius: 0 1.4rem 1.4rem 0; }
+.signin h2 { font-size: 1.55rem; margin-bottom: .85rem; }
+form, label { display: grid; gap: .5rem; }
+form { gap: .75rem; }
+label { font-weight: 650; }
+input, textarea { width: 100%; padding: .65rem; border: 1px solid #c8d5c9; border-radius: .55rem; background: #f9fbf7; color: #22352d; }
+.workspace { display: grid; grid-template-columns: minmax(185px,245px) minmax(0,1fr); min-height: calc(100svh - 72px); }
+.sidebar { padding: 1rem; background: #edf2e8; border-right: 1px solid #dce4d8; }
+.sidebar h2 { font-size: .9rem; margin: 1rem 0 .6rem; }
+.sidebar button { width: 100%; text-align: left; }
+#thread-list { display: grid; gap: .45rem; overflow-wrap: anywhere; }
+#thread-list button[aria-current="true"] { background: #deebd9; border-color: #a6bd9f; }
+.chat { display: grid; grid-template-rows: 1fr auto auto; gap: 1rem; width: min(100%, 850px); margin-inline: auto; padding: 1.2rem; min-width: 0; }
+#messages { display: grid; gap: 1rem; align-content: start; }
+.empty { padding-top: clamp(1rem,10vh,6rem); }
+.empty h1 { font: 400 clamp(1.85rem,4vw,3.1rem)/1.1 Georgia, serif; margin-bottom: .6rem; }
+.question { justify-self: end; max-width: 85%; background: #deebd9; padding: .7rem .9rem; border-radius: .8rem; }
+.answer { background: #fff; padding: .8rem 1rem; border: 1px solid #dce4d8; border-radius: .8rem; }
+.question, .answer p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.answer p { margin-top: .4rem; }
+.answer details { margin-top: .8rem; border-top: 1px solid #dce4d8; padding-top: .65rem; }
+.answer summary { cursor: pointer; color: #24563e; font-weight: 650; }
+.source { margin-block: .6rem; padding-left: .7rem; border-left: 2px solid #9ebf9d; }
+#message-form { position: sticky; bottom: 0; padding: .8rem; background: #fff; border: 1px solid #dce4d8; border-radius: .8rem; }
+.composer-footer { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.error { margin: .7rem auto; max-width: 800px; padding: .65rem 1rem; background: #ffece5; color: #793b29; border-radius: .6rem; }
+@media (max-width: 650px) {
+  .access, .workspace { grid-template-columns: minmax(0,1fr); }
+  .welcome { border-radius: 1.15rem 1.15rem 0 0; }
+  .signin { border-radius: 0 0 1.15rem 1.15rem; }
+  #thread-list { max-height: 9rem; overflow: auto; }
+  .chat { min-height: 65svh; }
+}
