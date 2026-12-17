@@ -10,8 +10,15 @@ from uuid import UUID, uuid4
 
 from flask import Flask, g, jsonify, render_template, request, session
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
-from langchain_qdrant import QdrantVectorStore
-from langgraph.checkpoint.sqlite import SqliteSaver
+CLOUD = bool(os.getenv("DATABASE_URL"))
+if CLOUD:
+    import cloud
+    import psycopg
+    duplicate = psycopg.errors.UniqueViolation
+else:
+    from langchain_qdrant import QdrantVectorStore
+    from langgraph.checkpoint.sqlite import SqliteSaver
+    duplicate = sqlite3.IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from tutor import COLLECTION, ROOT, build_agent, embedding_model, open_index
@@ -41,6 +48,9 @@ agent_lock = Lock()
 
 def db():
     if "db" not in g:
+        if CLOUD:
+            g.db = cloud.Database()
+            return g.db
         g.db = sqlite3.connect(data_dir / "app.sqlite")
         g.db.row_factory = sqlite3.Row
         g.db.executescript("""
@@ -90,6 +100,11 @@ def private_responses(response):
     return response
 
 
+@app.get("/health")
+def health():
+    return {"ok": True}
+
+
 @app.get("/")
 def home():
     return render_template("index.html")
@@ -119,13 +134,15 @@ def credentials():
 @app.post("/api/register")
 def register():
     username, password = credentials()
+    if CLOUD:
+        username = username.lower()
     if not re.fullmatch(r"[A-Za-z0-9_.-]{3,32}", username) or not 12 <= len(password) <= 128:
         return failure("Usa un usuario de 3 a 32 caracteres y una contraseña de 12 a 128.", 400)
     owner = str(uuid4())
     try:
         with db() as connection:
             connection.execute("INSERT INTO accounts VALUES (?, ?, ?)", (owner, username, generate_password_hash(password)))
-    except sqlite3.IntegrityError:
+    except duplicate:
         return failure("Ese usuario ya está ocupado.", 409)
     return sign_in(owner, username), 201
 
@@ -133,6 +150,8 @@ def register():
 @app.post("/api/login")
 def login():
     username, password = credentials()
+    if CLOUD:
+        username = username.lower()
     row = db().execute("SELECT * FROM accounts WHERE username = ?", (username,)).fetchone()
     if not row or not 1 <= len(password) <= 128 or not check_password_hash(row["password_hash"], password):
         return failure("Usuario o contraseña incorrectos.", 401)
@@ -190,7 +209,8 @@ def open_thread(thread_id: UUID):
     row = owned_thread(thread_id)
     if not row:
         return failure("Conversación no encontrada.", 404)
-    with SqliteSaver.from_conn_string(str(data_dir / "checkpoints.sqlite")) as saver:
+    manager = cloud.PostgresSaver.from_conn_string(cloud.URL) if CLOUD else SqliteSaver.from_conn_string(str(data_dir / "checkpoints.sqlite"))
+    with manager as saver:
         checkpoint = saver.get(thread_config(thread_id))
     messages = checkpoint["channel_values"].get("messages", []) if checkpoint else []
     return {**dict(row), "turns": visible_history(messages)}
@@ -198,6 +218,10 @@ def open_thread(thread_id: UUID):
 
 @contextmanager
 def agent_session():
+    if CLOUD:
+        with agent_lock, cloud.session_agent() as pair:
+            yield pair
+        return
     with agent_lock, SqliteSaver.from_conn_string(str(data_dir / "checkpoints.sqlite")) as saver:
         client = open_index()
         try:

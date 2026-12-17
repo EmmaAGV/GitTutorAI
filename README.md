@@ -1,5 +1,41 @@
 # GitTutorAI
 
+[Desplegar en Render](https://render.com/deploy?repo=https://github.com/EmmaAGV/GitTutorAI)
+
+## Versión web en la nube
+
+1. Crea una clave en https://console.groq.com/keys en el plan gratuito.
+2. Abre el enlace de despliegue o selecciona New > Blueprint en Render y conecta
+   el repositorio EmmaAGV/GitTutorAI. Usa la rama main y render.yaml.
+3. Comprueba que el servicio web y la base PostgreSQL indiquen Free. Si piden
+   actualizar a un plan de pago, detente. Introduce GROQ_API_KEY como secreto
+   en Render. Render genera GITTUTOR_SECRET_KEY, enlaza DATABASE_URL e impone
+   GITTUTOR_SECURE_COOKIE para las cookies de sesión HTTPS. GROQ_MODEL es opcional.
+4. Aplica el Blueprint. Cuando aparezca Live, abre la URL onrender.com,
+   registra una cuenta docente sin reutilizar contraseñas y ejecuta las pruebas
+   del final del documento. La primera carga puede tardar si el servicio duerme.
+5. El PostgreSQL gratuito de Render caduca a los 30 días. Antes de la caducidad,
+   exporta desde una máquina autorizada con pg_dump en formato personalizado
+   y guarda el archivo cifrado fuera del repositorio. Para restaurar, usa
+   pg_restore en otra base con pgvector. La plantilla bloquea conexiones externas,
+   así que para una exportación local permite temporalmente solo tu IP y retírala
+   al terminar. Consulta https://render.com/docs/free para las condiciones.
+
+El servicio ejecuta cloud.py con Waitress. Flask comparte las rutas de autenticación
+y chat con la versión local. PostgresSaver conserva los mensajes por thread_id
+en PostgreSQL junto con las tablas de cuentas, conversaciones y guía. Al arrancar
+se regeneran solo los fragmentos de la guía. La búsqueda utiliza pgvector y la
+distancia coseno sobre vectores léxicos de 1024 componentes. Se ponderan palabras
+y trigramas con hashing estable y se normalizan términos frecuentes de Git.
+Esto permite ejecutar la recuperación con poca memoria y sin otra clave de API.
+Puede perder paráfrasis sin palabras en común. Los tamaños de corte y las fuentes
+son iguales a los de la versión local. Groq ejecuta openai/gpt-oss-20b y recibe
+las preguntas, el contexto y los resultados de las herramientas. No envíes secretos.
+El plan gratuito limita las consultas. Para ejecutar la versión local deja
+DATABASE_URL sin definir y sigue las instrucciones siguientes.
+
+## Versión local con Ollama y Qdrant
+
 Tutor de Git y GitHub para principiantes en español. El agente se construye con
 `create_agent` de LangChain. Decide cuándo buscar en la guía propia y cuándo
 consultar la API de GitHub para obtener datos de un repositorio público.

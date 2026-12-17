@@ -13,10 +13,13 @@ from langchain.agents import create_agent
 from langchain_core.documents import Document
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import tool
-from langchain_ollama import ChatOllama, OllamaEmbeddings
-from langchain_qdrant import QdrantVectorStore
+if not os.getenv("DATABASE_URL"):
+    from langchain_ollama import ChatOllama, OllamaEmbeddings
+if not os.getenv("DATABASE_URL"):
+    from langchain_qdrant import QdrantVectorStore
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from qdrant_client import QdrantClient, models
+if not os.getenv("DATABASE_URL"):
+    from qdrant_client import QdrantClient, models
 
 
 ROOT = Path(__file__).resolve().parent

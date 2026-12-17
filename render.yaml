@@ -1,0 +1,28 @@
+databases:
+  - name: gittutorai-db
+    plan: free
+    region: oregon
+    ipAllowList: []
+services:
+  - type: web
+    name: gittutorai
+    runtime: python
+    region: oregon
+    plan: free
+    autoDeploy: false
+    buildCommand: pip install -r requirements-cloud.txt
+    startCommand: python cloud.py
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.12"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: gittutorai-db
+          property: connectionString
+      - key: GITTUTOR_SECRET_KEY
+        generateValue: true
+      - key: GITTUTOR_SECURE_COOKIE
+        value: "1"
+      - key: GROQ_API_KEY
+        sync: false
