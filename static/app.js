@@ -56,6 +56,7 @@ function renderMessages() {
       ['GitHub · Licencia', 'Consulta GitHub para saber qué licencia tiene pallets/flask.']
     ]) {
       const chip = element('button', label)
+      chip.disabled = busy
       chip.onclick = () => { question.value = prompt; question.focus() }
       empty.append(chip)
     }
@@ -105,6 +106,7 @@ async function showThreads() {
   list.replaceChildren()
   for (const item of threads) {
     const button = element('button', item.title)
+    button.disabled = busy
     button.type = 'button'
     button.setAttribute('aria-current', String(item.id === thread?.id))
     button.addEventListener('click', () => action(async () => {
@@ -134,6 +136,8 @@ let busy = false
 async function action(operation) {
   if (busy) return
   busy = true
+  document.querySelectorAll('button').forEach(button => { button.disabled = true })
+  document.body.setAttribute('aria-busy', 'true')
   showError()
   try {
     await operation()
@@ -141,6 +145,8 @@ async function action(operation) {
     showError(error.message)
   } finally {
     busy = false
+    document.querySelectorAll('button').forEach(button => { button.disabled = false })
+    document.body.removeAttribute('aria-busy')
   }
 }
 
@@ -166,8 +172,8 @@ async function newThread() {
   await showThreads()
 }
 byId('new-thread').addEventListener('click', () => action(async () => {
-  await newThread()
   question.value = ''
+  await newThread()
   question.focus()
 }))
 question.addEventListener('keydown', (event) => {
